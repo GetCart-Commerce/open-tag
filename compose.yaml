@@ -247,6 +247,8 @@ services:
     environment:
       HOME: /tmp
       XDG_CACHE_HOME: /open-tag-cache
+      XDG_DATA_HOME: /open-tag-cache/data
+      npm_config_store_dir: /open-tag-cache/pnpm-store
       NEXT_TELEMETRY_DISABLED: "1"
       API_URL: http://api:8080
     volumes:

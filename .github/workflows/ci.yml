@@ -64,7 +64,10 @@ jobs:
           docker compose run --rm nodetools pnpm exec redocly lint --extends minimal packages/contracts/openapi.yaml
           make generate
           git diff --exit-code
-          test -z "$(git status --porcelain)"
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            exit 1
+          fi
 
       - name: Start platform and verify clean database migrations
         run: |
