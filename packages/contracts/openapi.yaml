@@ -3,6 +3,9 @@ info:
   title: Open Tag service diagnostics
   version: 0.1.0
   description: Internal infrastructure endpoints. Business APIs will use /v1.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
 servers:
   - url: http://localhost:8080
     description: Management API in development

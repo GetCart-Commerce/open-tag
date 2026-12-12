@@ -37,4 +37,8 @@ Ports are configurable through local environment settings. The Go and Node toolc
 - [API conventions](docs/api/conventions.md) and the versioned contracts in `packages/contracts` guide integrations.
 - [Architecture decisions](docs/decisions) record the main choices and their consequences.
 
-See [SECURITY.md](SECURITY.md) for responsible reporting and [deployment](docs/deployment/README.md) for deployment guidance.
+See [SECURITY.md](SECURITY.md) for responsible reporting, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards, and [deployment](docs/deployment/README.md) for deployment guidance.
+
+## License
+
+Open Tag is licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution details.

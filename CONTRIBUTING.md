@@ -9,3 +9,5 @@ Run `make check` and the relevant integration or browser tests. Update contracts
 Open a pull request with the problem, implementation, tests and any operational impact. Maintainers review changes through pull requests. Squash merging is the recommended default. Repository administrators should require passing checks and an approving review for the default branch.
 
 For significant architectural changes, add an architecture decision record with context, the decision, alternatives and consequences. Use the next available number in `docs/decisions`.
+
+All participation in this project is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). By submitting a contribution, you agree that your work will be licensed under the [Apache License, Version 2.0](LICENSE).

@@ -25,6 +25,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     done
 
 FROM alpine:3.22.8 AS runtime
+RUN apk upgrade --no-cache
 COPY --from=build /out/ /usr/local/bin/
 USER 65532:65532
 CMD ["open-tag-api"]
