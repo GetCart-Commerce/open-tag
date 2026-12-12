@@ -1,0 +1,339 @@
+include: [compose.tools.yaml]
+
+x-database-env: &database-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-open_tag}:${POSTGRES_PASSWORD:?Run make setup first}@postgres:5432/${POSTGRES_DB:-open_tag}?sslmode=disable
+
+x-service-env: &service-env
+  <<: *database-env
+  APP_ENV: development
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Run make setup first}@redis:6379/0
+  NATS_URL: nats://${NATS_USER:-open_tag}:${NATS_PASSWORD:?Run make setup first}@nats:4222
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+x-backend: &backend
+  image: ${COMPOSE_PROJECT_NAME:-open-tag}/backend:dev
+  init: true
+  stop_grace_period: 30s
+
+x-health: &health
+  interval: 5s
+  timeout: 4s
+  retries: 12
+  start_period: 5s
+
+x-web: &web
+  init: true
+  depends_on:
+    api:
+      condition: service_started
+
+x-web-env: &web-env
+  API_URL: http://api:8080
+  DOCS_URL: ${DOCS_URL:-http://localhost:${DOCS_PORT:-3002}}
+  HOSTNAME: 0.0.0.0
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-open_tag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make setup first}
+      POSTGRES_DB: ${POSTGRES_DB:-open_tag}
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, 'pg_isready --host=127.0.0.1 --username="$$POSTGRES_USER" --dbname="$$POSTGRES_DB"']
+
+  redis:
+    image: redis:7.4.12-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run make setup first}
+    command: [sh, -ec, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+
+  nats:
+    image: nats:2.11.17-alpine
+    command:
+      - --jetstream
+      - --store_dir
+      - /data
+      - --http_port
+      - "8222"
+      - --user
+      - ${NATS_USER:-open_tag}
+      - --pass
+      - ${NATS_PASSWORD:?Run make setup first}
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${NATS_PORT:-4222}:4222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:8222/healthz?js-enabled-only=true']
+
+  api:
+    <<: *backend
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: runtime
+    environment:
+      <<: *service-env
+      HTTP_PORT: "8080"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:8080/health/ready']
+
+  ingestion:
+    <<: *backend
+    pull_policy: never
+    command: [open-tag-ingestion]
+    environment:
+      <<: *service-env
+      HTTP_PORT: "8081"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${INGESTION_PORT:-8081}:8081"
+    depends_on:
+      nats:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:8081/health/ready']
+
+  worker:
+    <<: *backend
+    pull_policy: never
+    command: [open-tag-worker]
+    environment:
+      <<: *service-env
+      HTTP_PORT: "8082"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-8082}:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:8082/health/ready']
+
+  notification:
+    <<: *backend
+    pull_policy: never
+    command: [open-tag-notification]
+    environment:
+      <<: *service-env
+      HTTP_PORT: "8083"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${NOTIFICATION_PORT:-8083}:8083"
+    depends_on:
+      nats:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:8083/health/ready']
+
+  dashboard:
+    <<: *web
+    image: ${COMPOSE_PROJECT_NAME:-open-tag}/dashboard:dev
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      target: runtime
+      args:
+        WEB_APP: dashboard
+    environment:
+      <<: *web-env
+      PORT: "3000"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${DASHBOARD_PORT:-3000}:3000"
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3000/").then(res => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))']
+
+  admin:
+    <<: *web
+    image: ${COMPOSE_PROJECT_NAME:-open-tag}/admin:dev
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      target: runtime
+      args:
+        WEB_APP: admin
+    environment:
+      <<: *web-env
+      PORT: "3001"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-3001}:3001"
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3001/").then(res => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))']
+
+  docs:
+    image: ${COMPOSE_PROJECT_NAME:-open-tag}/docs:dev
+    pull_policy: build
+    init: true
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      target: runtime
+      args:
+        WEB_APP: docs
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3002"
+    ports:
+      - "${OPEN_TAG_BIND_ADDRESS:-127.0.0.1}:${DOCS_PORT:-3002}:3002"
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3002/").then(res => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))']
+
+  gotools:
+    profiles: [tools]
+    image: ${COMPOSE_PROJECT_NAME:-open-tag}/gotools:dev
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: tools
+    init: true
+    user: "${OPEN_TAG_UID:-1000}:${OPEN_TAG_GID:-1000}"
+    environment:
+      <<: *service-env
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://${POSTGRES_USER:-open_tag}:${POSTGRES_PASSWORD:?Run make setup first}@postgres:5432/${POSTGRES_DB:-open_tag}?sslmode=disable
+      GOCACHE: /open-tag-cache/go-build
+      GOMODCACHE: /open-tag-cache/go-mod
+      HOME: /tmp
+      OPEN_TAG_SMOKE_API_URL: http://api:8080
+      OPEN_TAG_SMOKE_INGESTION_URL: http://ingestion:8081
+      OPEN_TAG_SMOKE_WORKER_URL: http://worker:8082
+      OPEN_TAG_SMOKE_NOTIFICATION_URL: http://notification:8083
+      OPEN_TAG_SMOKE_REDIS_DOWN: ${OPEN_TAG_SMOKE_REDIS_DOWN:-}
+    volumes:
+      - .:/workspace
+      - ./.cache/gotools:/open-tag-cache
+    command: [go, version]
+
+  nodetools:
+    profiles: [tools]
+    image: ${COMPOSE_PROJECT_NAME:-open-tag}/nodetools:dev
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      target: tools
+    init: true
+    user: "${OPEN_TAG_UID:-1000}:${OPEN_TAG_GID:-1000}"
+    environment:
+      HOME: /tmp
+      XDG_CACHE_HOME: /open-tag-cache
+      XDG_DATA_HOME: /open-tag-cache/data
+      npm_config_store_dir: /open-tag-cache/pnpm-store
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_URL: http://api:8080
+    volumes:
+      - .:/workspace
+      - ./.cache/nodetools:/open-tag-cache
+    command: [pnpm, --version]
+
+  keycloak:
+    profiles: [auth]
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: [start-dev, --health-enabled=true]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-open_tag_admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run make setup first}
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    healthcheck:
+      <<: *health
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >
+          exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          read -r status <&3;
+          [[ "$$status" == HTTP/1.1\ 200* ]]
+      start_period: 45s
+
+  clickhouse:
+    profiles: [analytics]
+    image: clickhouse/clickhouse-server:25.8.33
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-open_tag}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run make setup first}
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${CLICKHOUSE_PORT:-8123}:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, 'clickhouse-client --user "$$CLICKHOUSE_USER" --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+
+  otel-collector:
+    profiles: [monitoring]
+    image: otel/opentelemetry-collector:0.138.0
+    volumes:
+      - ./infrastructure/monitoring/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.8.1
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:9090/-/ready']
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:12.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-open_tag_admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run make setup first}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${OPEN_TAG_DATA_BIND_ADDRESS:-127.0.0.1}:${GRAFANA_PORT:-3100}:3000"
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -Y, off, -qO, /dev/null, 'http://127.0.0.1:3000/api/health']
+
+volumes:
+  postgres-data:
+  redis-data:
+  nats-data:
+  keycloak-data:
+  clickhouse-data:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,36 @@
+{
+  "title": "Open Tag Platform",
+  "uid": "open-tag-platform",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "refresh": "15s",
+  "tags": ["open-tag"],
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Scrape health by service",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "open-tag-prometheus" },
+      "targets": [{ "expr": "up{job=\"open-tag\"}", "legendFormat": "{{instance}}", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Process resident memory",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "open-tag-prometheus" },
+      "targets": [{ "expr": "process_resident_memory_bytes{job=\"open-tag\"}", "legendFormat": "{{instance}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "title": "Running goroutines",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "open-tag-prometheus" },
+      "targets": [{ "expr": "go_goroutines{job=\"open-tag\"}", "legendFormat": "{{instance}}", "refId": "A" }]
+    }
+  ]
+}

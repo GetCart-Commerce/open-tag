@@ -1,0 +1,31 @@
+services:
+  sqlc:
+    profiles: [tools]
+    image: sqlc/sqlc:1.30.0
+    working_dir: /src
+    user: "${OPEN_TAG_UID:-1000}:${OPEN_TAG_GID:-1000}"
+    volumes:
+      - .:/src
+  browser:
+    profiles: [tools]
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    working_dir: /workspace
+    user: "${OPEN_TAG_UID:-1000}:${OPEN_TAG_GID:-1000}"
+    init: true
+    shm_size: 512mb
+    environment:
+      HOME: /tmp
+      CI: "${CI:-}"
+      OPEN_TAG_SMOKE_DASHBOARD_URL: http://dashboard:3000
+      OPEN_TAG_SMOKE_ADMIN_URL: http://admin:3001
+      OPEN_TAG_SMOKE_DOCS_URL: http://docs:3002
+    volumes:
+      - .:/workspace
+    command: [node_modules/.bin/playwright, test, --config, tests/e2e/playwright.config.ts]
+  k6:
+    profiles: [tools]
+    image: grafana/k6:1.5.0
+    environment:
+      OPEN_TAG_SMOKE_API_URL: http://api:8080
+    volumes:
+      - ./tests/load:/tests:ro
