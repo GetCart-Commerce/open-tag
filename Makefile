@@ -19,7 +19,7 @@ doctor:
 	@docker version --format 'Docker {{.Server.Version}}'
 	@docker compose version
 	@docker buildx version
-	@if command -v go >/dev/null && ! go version 2>/dev/null | grep -q 'go1.25\.'; then echo 'Host go is not Go 1.25. Using containerized toolchain.'; fi
+	@if command -v go >/dev/null && ! go version 2>/dev/null | grep -q 'go1.26\.'; then echo 'Host go is not Go 1.26. Using containerized toolchain.'; fi
 
 setup: doctor
 	sh scripts/setup.sh

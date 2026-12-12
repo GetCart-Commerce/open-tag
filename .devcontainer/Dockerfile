@@ -1,4 +1,4 @@
-FROM golang:1.25.14-bookworm AS go-toolchain
+FROM golang:1.26.12-bookworm AS go-toolchain
 
 FROM node:24.24.0-bookworm-slim
 COPY --from=go-toolchain /usr/local/go/ /usr/local/go/

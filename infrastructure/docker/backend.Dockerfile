@@ -1,4 +1,4 @@
-FROM golang:1.25.14-bookworm AS base
+FROM golang:1.26.12-bookworm AS base
 WORKDIR /workspace
 
 FROM base AS tools

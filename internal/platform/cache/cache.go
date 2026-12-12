@@ -47,7 +47,7 @@ func (c *Connection) Check(ctx context.Context) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return errors.New("Redis is unavailable")
+		return errors.New("redis is unavailable")
 	}
 	return nil
 }

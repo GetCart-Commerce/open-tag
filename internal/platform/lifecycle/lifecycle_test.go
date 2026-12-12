@@ -56,7 +56,7 @@ func TestServeDrainsInFlightRequest(t *testing.T) {
 			probe <- 0
 			return
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		probe <- resp.StatusCode
 	}()
 	select {

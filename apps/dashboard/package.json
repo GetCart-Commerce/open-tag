@@ -25,7 +25,7 @@
     "@open-tag/eslint-config": "workspace:*",
     "@open-tag/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "4.1.18",
-    "postcss": "8.5.6",
+    "postcss": "8.5.35",
     "tailwindcss": "4.1.18"
   }
 }

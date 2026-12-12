@@ -1,6 +1,6 @@
 # Local development
 
-Install Git, Docker Engine, Docker Compose, Docker Buildx and Make. Docker must be running and the current user must be able to access it. Go 1.25, Node 24 and pnpm are supplied through containerized tools. `make doctor` checks the local prerequisites. A command called `go` may be an unrelated program, so native Go users should verify `go version`.
+Install Git, Docker Engine, Docker Compose, Docker Buildx and Make. Docker must be running and the current user must be able to access it. Go 1.26, Node 24 and pnpm are supplied through containerized tools. `make doctor` checks the local prerequisites. A command called `go` may be an unrelated program, so native Go users should verify `go version`.
 
 Run `make setup`, `make dev`, and `make status` from the repository root. The first setup builds tool images, downloads dependencies and creates `.env` with generated development passwords. Repeating setup preserves `.env`. The default environment builds and starts the service images. Rerun `make dev` after code changes to rebuild them. Use `make dev-full` for optional infrastructure, `make logs` to inspect logs, and `make stop` to stop the environment. Keep local credentials private and use different credentials in production.
 
