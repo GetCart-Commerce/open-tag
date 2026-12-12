@@ -1,0 +1,169 @@
+.ot-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.65rem 0.95rem;
+  font-weight: 650;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.ot-button--primary {
+  background: #315e49;
+  color: #fff;
+}
+.ot-button--secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+.ot-button--danger {
+  background: #a93d30;
+  color: #fff;
+}
+.ot-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ot-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+.ot-input:disabled {
+  opacity: 0.55;
+}
+.ot-label {
+  display: block;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+  margin-bottom: 0.35rem;
+}
+.ot-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.ot-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ot-alert,
+.ot-toast {
+  background: var(--green-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.ot-alert--danger,
+.ot-state--error {
+  border-color: #e6afa5;
+  background: #fff0ed;
+  color: #752d22;
+}
+.ot-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ot-toast button,
+.ot-dialog header button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.ot-skeleton {
+  display: block;
+  min-height: 1rem;
+  border-radius: 5px;
+  background: var(--border);
+}
+.ot-state {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  text-align: center;
+}
+.ot-state div {
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+.ot-table-wrap {
+  overflow-x: auto;
+}
+.ot-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ot-table th,
+.ot-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+}
+.ot-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.ot-dropdown summary {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+}
+.ot-dropdown__content {
+  position: absolute;
+  z-index: 5;
+  min-width: 12rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.ot-dialog {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+  width: min(90vw, 32rem);
+}
+.ot-dialog::backdrop {
+  background: rgba(12, 25, 18, 0.55);
+}
+.ot-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ot-dialog h2 {
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+}
+.ot-header {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem;
+}
+.ot-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 1rem;
+}

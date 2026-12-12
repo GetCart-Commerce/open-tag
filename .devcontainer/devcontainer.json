@@ -1,0 +1,16 @@
+{
+  "name": "Open Tag development",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go", "dbaeumer.vscode-eslint", "EditorConfig.EditorConfig"]
+    }
+  }
+}

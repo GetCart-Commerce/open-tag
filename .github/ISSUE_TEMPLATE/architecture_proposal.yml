@@ -1,0 +1,22 @@
+name: Architecture proposal
+description: Propose a significant technical decision
+title: "architecture: "
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and problem
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed decision
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and consequences
+    validations:
+      required: true

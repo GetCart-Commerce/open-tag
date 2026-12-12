@@ -1,0 +1,30 @@
+{
+  "name": "open-tag",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "turbo run build --concurrency=1",
+    "lint": "turbo run lint && eslint --config packages/eslint-config/index.js packages/ui/src packages/api-client/src packages/config/src && prettier --check apps packages tests/e2e && redocly lint --extends minimal packages/contracts/openapi.yaml",
+    "format": "prettier --write apps packages tests/e2e",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test --concurrency=1",
+    "generate": "openapi-typescript packages/contracts/openapi.yaml -o packages/contracts/schema.d.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "ajv": "8.17.1",
+    "@redocly/cli": "2.2.0",
+    "eslint": "9.39.2",
+    "openapi-typescript": "7.10.1",
+    "prettier": "3.8.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "turbo": "2.8.10",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  }
+}
