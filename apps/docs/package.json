@@ -12,19 +12,19 @@
   "dependencies": {
     "@open-tag/ui": "workspace:*",
     "next": "15.5.29",
-    "react": "19.1.10",
-    "react-dom": "19.1.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "@open-tag/config": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "@types/react": "19.1.16",
-    "@types/react-dom": "19.1.9",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",
     "@open-tag/eslint-config": "workspace:*",
     "@open-tag/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "4.1.18",
+    "@tailwindcss/postcss": "4.3.5",
     "postcss": "8.5.35",
-    "tailwindcss": "4.1.18"
+    "tailwindcss": "4.3.5"
   }
 }
