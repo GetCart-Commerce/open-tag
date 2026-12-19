@@ -12,7 +12,7 @@
   "dependencies": {
     "@open-tag/ui": "workspace:*",
     "@open-tag/api-client": "workspace:*",
-    "next": "15.5.29",
+    "next": "16.5.2",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "@open-tag/config": "workspace:*"
