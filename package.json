@@ -34,7 +34,7 @@
     "react-dom": "19.1.10",
     "turbo": "2.8.10",
     "typescript": "5.9.3",
-    "vitest": "4.0.18"
+    "vitest": "5.1.2"
   },
   "pnpm": {
     "overrides": {
